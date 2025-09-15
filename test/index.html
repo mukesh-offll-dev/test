@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Web Development Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .intro-screen, .quiz-screen, .results-screen {
+            text-align: center;
+        }
+        
+        .intro-screen p {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .question {
+            margin-bottom: 20px;
+            text-align: left;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .options {
+            list-style-type: none;
+        }
+        
+        .options li {
+            margin: 10px 0;
+            padding: 10px;
+            background: #eef2f7;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .options li:hover {
+            background: #dfe6f1;
+        }
+        
+        .options li.selected {
+            background: #bde0fe;
+            border: 1px solid #3498db;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .results-screen h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #27ae60;
+        }
+        
+        .warning {
+            color: #e74c3c;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 10px;
+            background: #fde8e6;
+            border-radius: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Web Development Basics Quiz</h1>
+        
+        <div class="intro-screen" id="introScreen">
+            <p>This quiz contains 20 basic questions about HTML, CSS, and JavaScript.</p>
+            <p>Rules: The test will restart if you minimize the browser or switch tabs during the quiz.</p>
+            <button class="btn" id="startBtn">Start Quiz</button>
+        </div>
+        
+        <div class="quiz-screen hidden" id="quizScreen">
+            <div class="question">
+                <div class="question-number">Question <span id="currentQuestion">1</span>/20</div>
+                <div id="questionText"></div>
+            </div>
+            
+            <ul class="options" id="optionsContainer"></ul>
+            
+            <div class="navigation">
+                <button class="btn" id="prevBtn">Previous</button>
+                <button class="btn" id="nextBtn">Next</button>
+            </div>
+            
+            <div class="warning hidden" id="warningMessage">
+                Warning: You minimized the browser or switched tabs. The test will restart if you do this again.
+            </div>
+        </div>
+        
+        <div class="results-screen hidden" id="resultsScreen">
+            <h2>Quiz Completed!</h2>
+            <div class="score">Your score: <span id="scoreValue">0</span></div>
+            <button class="btn" id="restartBtn">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions
+        const questions = [
+            {
+                question: "What does HTML stand for?",
+                options: [
+                    "Hyper Text Markup Language",
+                    "High Tech Modern Language",
+                    "Hyper Transfer Markup Language",
+                    "Home Tool Markup Language"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which tag is used to create a hyperlink in HTML?",
+                options: [
+                    "<link>",
+                    "<a>",
+                    "<href>",
+                    "<hyperlink>"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which CSS property is used to change the text color?",
+                options: [
+                    "font-color",
+                    "text-color",
+                    "color",
+                    "text-style"
+                ],
+                answer: 2
+            },
+            {
+                question: "How do you select an element with id 'header' in CSS?",
+                options: [
+                    ".header",
+                    "#header",
+                    "*header",
+                    "header"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which property is used to change the font of an element?",
+                options: [
+                    "text-style",
+                    "font-family",
+                    "font-style",
+                    "text-font"
+                ],
+                answer: 1
+            },
+            {
+                question: "Where is the correct place to insert JavaScript in an HTML file?",
+                options: [
+                    "In the <head> section only",
+                    "In the <body> section only",
+                    "Both in the <head> and <body> sections",
+                    "In a separate CSS file"
+                ],
+                answer: 2
+            },
+            {
+                question: "How do you create a function in JavaScript?",
+                options: [
+                    "function = myFunction()",
+                    "function myFunction()",
+                    "function:myFunction()",
+                    "create myFunction()"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which HTML attribute is used to define inline styles?",
+                options: [
+                    "class",
+                    "styles",
+                    "style",
+                    "font"
+                ],
+                answer: 2
+            },
+            {
+                question: "Which property is used to change the left margin of an element?",
+                options: [
+                    "padding-left",
+                    "margin-left",
+                    "indent",
+                    "space-left"
+                ],
+                answer: 1
+            },
+            {
+                question: "How do you write an IF statement in JavaScript?",
+                options: [
+                    "if i == 5 then",
+                    "if (i = 5)",
+                    "if i = 5",
+                    "if (i == 5)"
+                ],
+                answer: 3
+            },
+            {
+                question: "How can you make a numbered list in HTML?",
+                options: [
+                    "<ul>",
+                    "<list>",
+                    "<ol>",
+                    "<dl>"
+                ],
+                answer: 2
+            },
+            {
+                question: "Which CSS property controls the text size?",
+                options: [
+                    "font-style",
+                    "text-size",
+                    "font-size",
+                    "text-style"
+                ],
+                answer: 2
+            },
+            {
+                question: "What is the correct way to write a JavaScript array?",
+                options: [
+                    "var colors = (1:'red', 2:'green', 3:'blue')",
+                    "var colors = ['red', 'green', 'blue']",
+                    "var colors = 'red', 'green', 'blue'",
+                    "var colors = {red, green, blue}"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which HTML element is used to specify a footer for a document?",
+                options: [
+                    "<bottom>",
+                    "<footer>",
+                    "<section>",
+                    "<div>"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which operator is used to assign a value to a variable in JavaScript?",
+                options: [
+                    "*",
+                    "=",
+                    "-",
+                    "x"
+                ],
+                answer: 1
+            },
+            {
+                question: "How do you insert a comment in a CSS file?",
+                options: [
+                    "/* this is a comment */",
+                    "// this is a comment",
+                    "<!-- this is a comment -->",
+                    "' this is a comment"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which HTML element defines the title of a document?",
+                options: [
+                    "<meta>",
+                    "<title>",
+                    "<head>",
+                    "<document>"
+                ],
+                answer: 1
+            },
+            {
+                question: "How do you round the number 7.25 to the nearest integer in JavaScript?",
+                options: [
+                    "Math.round(7.25)",
+                    "round(7.25)",
+                    "Math.rnd(7.25)",
+                    "rnd(7.25)"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which property is used to change the background color?",
+                options: [
+                    "bgcolor",
+                    "background-color",
+                    "color-background",
+                    "background"
+                ],
+                answer: 1
+            },
+            {
+                question: "Which HTML element is used for JavaScript code?",
+                options: [
+                    "<javascript>",
+                    "<js>",
+                    "<script>",
+                    "<code>"
+                ],
+                answer: 2
+            }
+        ];
+
+        // DOM elements
+        const introScreen = document.getElementById('introScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const startBtn = document.getElementById('startBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const currentQuestionElement = document.getElementById('currentQuestion');
+        const scoreValue = document.getElementById('scoreValue');
+        const warningMessage = document.getElementById('warningMessage');
+
+        // Quiz state
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let warningCount = 0;
+
+        // Initialize the quiz
+        function initQuiz() {
+            startBtn.addEventListener('click', startQuiz);
+            prevBtn.addEventListener('click', showPreviousQuestion);
+            nextBtn.addEventListener('click', showNextQuestion);
+            restartBtn.addEventListener('click', restartQuiz);
+            
+            // Set up visibility change detection
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+        }
+
+        // Start the quiz
+        function startQuiz() {
+            introScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            showQuestion(currentQuestion);
+        }
+
+        // Show a specific question
+        function showQuestion(index) {
+            const question = questions[index];
+            currentQuestionElement.textContent = index + 1;
+            questionText.textContent = question.question;
+            
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, i) => {
+                const li = document.createElement('li');
+                li.textContent = option;
+                if (userAnswers[index] === i) {
+                    li.classList.add('selected');
+                }
+                li.addEventListener('click', () => selectOption(i));
+                optionsContainer.appendChild(li);
+            });
+            
+            prevBtn.disabled = index === 0;
+            nextBtn.textContent = index === questions.length - 1 ? 'Finish' : 'Next';
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestion] = optionIndex;
+            const options = optionsContainer.querySelectorAll('li');
+            options.forEach((li, i) => {
+                if (i === optionIndex) {
+                    li.classList.add('selected');
+                } else {
+                    li.classList.remove('selected');
+                }
+            });
+        }
+
+        // Show previous question
+        function showPreviousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // Show next question or finish quiz
+        function showNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // Finish the quiz and show results
+        function finishQuiz() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            const score = calculateScore();
+            scoreValue.textContent = `${score}/${questions.length}`;
+        }
+
+        // Calculate the score
+        function calculateScore() {
+            return userAnswers.reduce((score, answer, index) => {
+                return answer === questions[index].answer ? score + 1 : score;
+            }, 0);
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            warningCount = 0;
+            
+            resultsScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            introScreen.classList.remove('hidden');
+        }
+
+        // Handle browser tab visibility change
+        function handleVisibilityChange() {
+            if (document.hidden && !quizScreen.classList.contains('hidden')) {
+                warningCount++;
+                
+                if (warningCount >= 2) {
+                    alert("You minimized the browser or switched tabs multiple times. The quiz will now restart.");
+                    restartQuiz();
+                } else {
+                    warningMessage.classList.remove('hidden');
+                    setTimeout(() => {
+                        warningMessage.classList.add('hidden');
+                    }, 3000);
+                }
+            }
+        }
+
+        // Initialize the quiz when the page loads
+        window.addEventListener('load', initQuiz);
+    </script>
+</body>
+</html>
